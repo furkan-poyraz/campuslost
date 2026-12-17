@@ -1,0 +1,859 @@
+
+<!DOCTYPE html>
+<html lang="tr"{% if g.current_user %} data-redirect="{{ '/admin' if g.current_user.is_security_officer else '/home' }}"{% endif %}>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script>
+        (function () {
+            var target = document.documentElement.dataset.redirect;
+            if (target) window.location.replace(target);
+        })();
+    </script>
+
+    <title>CampusLost - Kampüs Kayıp Eşya Sistemi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0b1120;
+            --accent-yellow: #facc15;
+            --accent-yellow-hover: #eab308;
+            --text-light: #f8fafc;
+            --text-muted: #cbd5e1;
+            --glass-bg: rgba(15, 23, 42, 0.38);
+            --glass-border: rgba(255, 255, 255, 0.22);
+            --input-bg: #0f172a;
+            --error-bg: rgba(185, 28, 28, 0.88);
+            --error-border: #f87171;
+            --error-text: #ffffff;
+            --success-bg: rgba(22, 163, 74, 0.88);
+            --success-border: #4ade80;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        html, body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background: radial-gradient(circle at top, #17233d 0%, var(--bg-dark) 85%);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* ================= STİLİZE 3D AHŞAP DOLAP KAPAKLARI ================= */
+
+        .locker-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            perspective: 2200px;
+            pointer-events: none;
+            background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.45) 100%);
+            transition: background 1.5s ease 0.5s;
+        }
+
+        .locker-overlay.open {
+            background: transparent;
+        }
+
+        .locker-door {
+            flex: 1;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 42px;
+            transform-style: preserve-3d;
+            background:
+                radial-gradient(ellipse at 30% 20%, rgba(255, 205, 145, 0.14) 0%, transparent 55%),
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(24, 12, 4, 0.14) 0px,
+                    rgba(24, 12, 4, 0.14) 3px,
+                    rgba(145, 92, 52, 0.08) 3px,
+                    rgba(145, 92, 52, 0.08) 11px,
+                    rgba(38, 19, 8, 0.12) 11px,
+                    rgba(38, 19, 8, 0.12) 19px
+                ),
+                linear-gradient(160deg, #7c4d2b 0%, #59341b 45%, #3b200e 100%);
+            box-shadow:
+                inset 0 0 90px rgba(15, 7, 2, 0.8),
+                inset 0 2px 3px rgba(255, 215, 170, 0.25),
+                0 25px 60px rgba(0, 0, 0, 0.85);
+            transition: transform 2.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease 2.4s;
+        }
+
+        .locker-left {
+            transform-origin: left center;
+            border-right: 3px solid #1e0f06;
+            box-shadow:
+                inset -8px 0 18px rgba(0, 0, 0, 0.65),
+                inset 0 0 90px rgba(15, 7, 2, 0.8),
+                12px 0 35px rgba(0, 0, 0, 0.7);
+        }
+
+        .locker-right {
+            transform-origin: right center;
+            border-left: 3px solid #1e0f06;
+            box-shadow:
+                inset 8px 0 18px rgba(0, 0, 0, 0.65),
+                inset 0 0 90px rgba(15, 7, 2, 0.8),
+                -12px 0 35px rgba(0, 0, 0, 0.7);
+        }
+
+        .wood-panel-top, .wood-panel-bottom {
+            width: 72%;
+            margin: 0 auto;
+            border-radius: 14px;
+            background: linear-gradient(145deg, rgba(35, 18, 7, 0.35), rgba(130, 82, 45, 0.12));
+            border: 2px solid rgba(255, 200, 145, 0.12);
+            box-shadow:
+                inset 0 6px 14px rgba(15, 7, 2, 0.75),
+                inset 0 -3px 8px rgba(255, 205, 150, 0.12),
+                0 2px 4px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .wood-panel-top { height: 36%; }
+        .wood-panel-bottom { height: 44%; }
+
+        .vents {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 65%;
+        }
+
+        .vent-slot {
+            height: 8px;
+            background: linear-gradient(to bottom, #140903, #2c1609);
+            border-radius: 6px;
+            border-bottom: 1px solid rgba(255, 205, 150, 0.18);
+            box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.9);
+        }
+
+        .lock-plate {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 135px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #e5b869 0%, #9e6f2b 50%, #5e3f12 100%);
+            border: 1px solid rgba(255, 235, 185, 0.4);
+            box-shadow:
+                0 10px 22px rgba(0, 0, 0, 0.75),
+                inset 0 2px 3px rgba(255, 245, 210, 0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            padding: 14px 0;
+        }
+
+        .locker-left .lock-plate { right: 24px; }
+        .locker-right .lock-plate { left: 24px; }
+
+        .handle-grip {
+            width: 12px;
+            height: 54px;
+            border-radius: 6px;
+            background: linear-gradient(to right, #f3ce83, #8c5e1e);
+            box-shadow: -3px 4px 8px rgba(0, 0, 0, 0.65);
+        }
+
+        .keyhole {
+            width: 10px;
+            height: 16px;
+            border-radius: 50% 50% 3px 3px;
+            background: #1a1006;
+            box-shadow: 0 1px 1px rgba(255, 235, 185, 0.4);
+        }
+
+        .locker-overlay.open .locker-left {
+            transform: rotateY(-108deg);
+            opacity: 0;
+        }
+
+        .locker-overlay.open .locker-right {
+            transform: rotateY(108deg);
+            opacity: 0;
+        }
+
+        /* ================= SÜZÜLEN EMOJİ ARKA PLANI ================= */
+
+        .floating-bg {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .floating-item {
+            position: absolute;
+            bottom: -60px;
+            user-select: none;
+            opacity: 0.24;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% { opacity: 0.26; }
+            90% { opacity: 0.26; }
+
+            100% {
+                transform: translateY(-115vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* ================= ANA İÇERİK ================= */
+
+        .main-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 450px;
+            max-height: 94vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 16px;
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 18px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #ffffff;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo span {
+            background-color: var(--accent-yellow);
+            color: var(--bg-dark);
+            padding: 2px 12px;
+            border-radius: 10px;
+            margin-left: 6px;
+        }
+
+        .brand-subtitle {
+            margin-top: 6px;
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+
+        .auth-card {
+            width: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 24px 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            will-change: backdrop-filter;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--glass-border);
+            margin-bottom: 18px;
+            flex-shrink: 0;
+        }
+
+        .login-role-picker {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .login-role-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.62);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .login-role-btn.active {
+            border-color: var(--accent-yellow);
+            background: rgba(250, 204, 21, 0.14);
+            color: #ffffff;
+        }
+
+        .login-role-description {
+            min-height: 34px;
+            margin: -4px 0 14px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 10px 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s;
+        }
+
+        .tab-btn.active { color: #ffffff; }
+
+        .tab-btn.active::after {
+            content: "";
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--accent-yellow);
+        }
+
+        .form-scroll-area {
+            overflow-y: auto;
+            max-height: 58vh;
+            padding-right: 4px;
+        }
+
+        .form-scroll-area::-webkit-scrollbar { width: 5px; }
+
+        .form-scroll-area::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        .form-scroll-area::-webkit-scrollbar-thumb {
+            background: rgba(250, 204, 21, 0.5);
+            border-radius: 4px;
+        }
+
+        .form-group { margin-bottom: 14px; }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .form-row .form-group { flex: 1; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #f1f5f9;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 10px;
+            font-size: 14px;
+            background-color: var(--input-bg);
+            color: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input::placeholder { color: #64748b; }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-yellow);
+            box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.2);
+        }
+
+        select option {
+            background-color: #0f172a;
+            color: #ffffff;
+        }
+
+        .helper-text {
+            font-size: 11.5px;
+            color: #e2e8f0;
+            margin-top: 5px;
+            line-height: 1.35;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+        }
+
+        .alert-box {
+            background-color: var(--error-bg);
+            border: 1px solid var(--error-border);
+            color: var(--error-text);
+            padding: 10px 13px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            margin-bottom: 14px;
+            display: none;
+            line-height: 1.4;
+        }
+
+        .alert-box.show { display: block; }
+
+        .alert-box.success {
+            background-color: var(--success-bg);
+            border-color: var(--success-border);
+            display: block;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent-yellow);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            margin-top: 4px;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--accent-yellow-hover);
+        }
+
+        .submit-btn:active {
+            transform: scale(0.99);
+        }
+
+        .footer-note {
+            font-size: 11.5px;
+            color: #e2e8f0;
+            margin-top: 14px;
+            text-align: center;
+            line-height: 1.45;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+
+<body>
+
+    <!-- 1. Stilize 3D Ahşap Dolap Kapakları -->
+
+    <div class="locker-overlay" id="locker">
+        <div class="locker-door locker-left">
+
+            <div class="wood-panel-top">
+                <div class="vents">
+                    <div class="vent-slot"></div>
+                    <div class="vent-slot"></div>
+                    <div class="vent-slot"></div>
+                </div>
+            </div>
+
+            <div class="lock-plate">
+                <div class="handle-grip"></div>
+                <div class="keyhole"></div>
+            </div>
+
+            <div class="wood-panel-bottom"></div>
+        </div>
+
+        <div class="locker-door locker-right">
+
+            <div class="wood-panel-top">
+                <div class="vents">
+                    <div class="vent-slot"></div>
+                    <div class="vent-slot"></div>
+                    <div class="vent-slot"></div>
+                </div>
+            </div>
+
+            <div class="lock-plate">
+                <div class="handle-grip"></div>
+                <div class="keyhole"></div>
+            </div>
+
+            <div class="wood-panel-bottom"></div>
+        </div>
+    </div>
+
+    <!-- 2. Arka Plan Emojileri -->
+
+    <div class="floating-bg" id="floating-bg"></div>
+
+    <!-- 3. Ana İçerik -->
+
+    <div class="main-wrapper" id="main-content">
+
+        <div class="brand-header">
+            <div class="logo">Campus<span>Lost</span></div>
+            <p class="brand-subtitle">
+                Kampüsteki kayıp eşyanızı bulun, güvenle teslim alın.
+            </p>
+        </div>
+
+        <div class="auth-card">
+
+            <div class="tabs">
+
+                <button type="button" class="tab-btn {% if active_tab != 'register' %}active{% endif %}" id="tab-login" onclick="switchTab('login')">
+                    Giriş yap
+                </button>
+
+                <button type="button" class="tab-btn {% if active_tab == 'register' %}active{% endif %}" id="tab-register" onclick="switchTab('register')">
+                    Kayıt ol
+                </button>
+
+            </div>
+
+            <div class="form-scroll-area" id="form-scroll">
+
+                <!-- Hata / Başarı Bildirimleri -->
+
+                {% with flash_mesajlari = get_flashed_messages(with_categories=true) %}
+                    {% if flash_mesajlari %}
+                        {% for category, message in flash_mesajlari %}
+                            <div class="alert-box show {% if category == 'success' %}success{% endif %}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- GİRİŞ FORMU -->
+
+                <form id="login-form"
+                      method="POST"
+                      action="{{ url_for('login') }}"
+                      class="{% if active_tab == 'register' %}hidden{% endif %}">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" id="login-role" name="login_role" value="{{ active_login_role }}">
+
+                    <div class="login-role-picker" role="group" aria-label="Giriş türü">
+                        <button type="button"
+                                class="login-role-btn {% if active_login_role != 'security' %}active{% endif %}"
+                                id="login-role-user"
+                                aria-pressed="{{ 'true' if active_login_role != 'security' else 'false' }}"
+                                onclick="switchLoginRole('student_staff')">
+                            Kullanıcı olarak giriş
+                        </button>
+                        <button type="button"
+                                class="login-role-btn {% if active_login_role == 'security' %}active{% endif %}"
+                                id="login-role-security"
+                                aria-pressed="{{ 'true' if active_login_role == 'security' else 'false' }}"
+                                onclick="switchLoginRole('security')">
+                            Güvenlik görevlisi girişi
+                        </button>
+                    </div>
+
+                    <p class="helper-text login-role-description" id="login-role-description">
+                        {% if active_login_role == 'security' %}
+                            Güvenlik panelinde kullanıcı ilanlarını inceleyip durumlarını güncellersiniz; kayıp ilanı oluşturamazsınız.
+                        {% else %}
+                            Kayıp eşya ilanı oluşturabilir, kendi ilanlarınızı ve diğer kullanıcıların ilanlarını görebilirsiniz.
+                        {% endif %}
+                    </p>
+
+                    <div class="form-group">
+                        <label for="login-email">E-posta</label>
+
+                        <input type="email"
+                               id="login-email"
+                               name="email"
+                               placeholder="E-posta adresi"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-password">Parola</label>
+
+                        <input type="password"
+                               id="login-password"
+                               name="password"
+                               placeholder="••••••••"
+                               required>
+
+                        <p class="helper-text">
+                            En az 8 karakter; büyük harf, küçük harf, rakam ve noktalama işareti içermeli.
+                        </p>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        Giriş yap
+                    </button>
+
+                </form>
+
+                <!-- KAYIT FORMU -->
+
+                <form id="register-form"
+                      method="POST"
+                      action="{{ url_for('register') }}"
+                      class="{% if active_tab != 'register' %}hidden{% endif %}"
+                      onsubmit="return validateRegisterForm(event)">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label for="reg-name">Ad</label>
+
+                            <input type="text"
+                                   id="reg-name"
+                                   name="first_name"
+                                   maxlength="140"
+                                   placeholder="Adınız"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reg-surname">Soyad</label>
+
+                            <input type="text"
+                                   id="reg-surname"
+                                   name="last_name"
+                                   maxlength="140"
+                                   placeholder="Soyadınız"
+                                   required>
+                        </div>
+
+                    </div>
+
+                    <p class="helper-text">Ad ve soyad toplamı en fazla 140 karakter olabilir.</p>
+
+                    <div class="form-group">
+                        <label for="reg-role">Hesap Türü</label>
+
+                        <select id="reg-role" name="user_type" onchange="toggleSecurityRegistrationCode()">
+                            <option value="student_staff" {% if active_register_role != 'security' %}selected{% endif %}>Öğrenci / Kullanıcı</option>
+                            <option value="security" {% if active_register_role == 'security' %}selected{% endif %}>Güvenlik Görevlisi</option>
+                        </select>
+                    </div>
+
+                    <p class="helper-text">
+                        Güvenlik hesabı yalnızca sunucuda onaylı e-posta listesi ve kayıt koduyla açılabilir.
+                    </p>
+
+                    <div class="form-group hidden" id="security-registration-code-group">
+                        <label for="security-registration-code">Güvenlik kayıt kodu</label>
+                        <input type="password"
+                               id="security-registration-code"
+                               name="security_registration_code"
+                               autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-email">Kurumsal E-posta</label>
+
+                        <input type="email"
+                               id="reg-email"
+                               name="email"
+                               placeholder="E-posta adresi"
+                               required>
+
+                        <p class="helper-text">
+                            Sadece .edu.tr uzantılı üniversite e-posta adresleri kabul edilir.
+                        </p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-password">Parola</label>
+
+                        <input type="password"
+                               id="reg-password"
+                               name="password"
+                               placeholder="Güçlü bir parola oluşturun"
+                               required>
+
+                        <p class="helper-text">
+                            En az 8 karakter; büyük harf, küçük harf, rakam ve noktalama işareti içermeli.
+                        </p>
+                    </div>
+
+                    <div class="alert-box" id="register-client-error"></div>
+
+                    <button type="submit" class="submit-btn">
+                        Hesap oluştur
+                    </button>
+
+                    <p class="footer-note">
+                        Kayıt olarak kampüs kayıp eşya kullanım kurallarını kabul etmiş olursunuz.
+                    </p>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        createFloatingItems();
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const locker = document.getElementById('locker');
+
+            setTimeout(() => {
+                locker.classList.add('open');
+            }, 400);
+
+            setTimeout(() => {
+                locker.style.display = 'none';
+            }, 3400);
+        });
+
+        function createFloatingItems() {
+            const container = document.getElementById('floating-bg');
+
+            const emojis = [
+                '📱', '🎒', '👛', '🎧',
+                '🔑', '⌚', '🧥', '🖊️',
+                '💳', '👓', '💻', '☂️',
+                '📓', '🧢', '🧣', '🔌'
+            ];
+
+            for (let i = 0; i < 55; i++) {
+                const span = document.createElement('span');
+
+                span.classList.add('floating-item');
+                span.textContent = emojis[i % emojis.length];
+                span.style.left = `${Math.random() * 98}%`;
+                span.style.fontSize = `${20 + Math.random() * 20}px`;
+                span.style.animationDuration = `${20 + Math.random() * 22}s`;
+                span.style.animationDelay = `${-(Math.random() * 35)}s`;
+
+                container.appendChild(span);
+            }
+        }
+
+        function switchTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const scrollArea = document.getElementById('form-scroll');
+            const errorBox = document.getElementById('register-client-error');
+
+            if (errorBox) {
+                errorBox.classList.remove('show');
+            }
+
+            scrollArea.scrollTop = 0;
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+
+                tabLogin.classList.add('active');
+                tabRegister.classList.remove('active');
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+
+                tabLogin.classList.remove('active');
+                tabRegister.classList.add('active');
+            }
+        }
+
+        function switchLoginRole(role) {
+            const isSecurity = role === 'security';
+            document.getElementById('login-role').value = isSecurity ? 'security' : 'student_staff';
+            document.getElementById('login-role-user').classList.toggle('active', !isSecurity);
+            document.getElementById('login-role-security').classList.toggle('active', isSecurity);
+            document.getElementById('login-role-user').setAttribute('aria-pressed', String(!isSecurity));
+            document.getElementById('login-role-security').setAttribute('aria-pressed', String(isSecurity));
+            document.getElementById('login-role-description').textContent = isSecurity
+                ? 'Güvenlik panelinde kullanıcı ilanlarını inceleyip durumlarını güncellersiniz; kayıp ilanı oluşturamazsınız.'
+                : 'Kayıp eşya ilanı oluşturabilir, kendi ilanlarınızı ve diğer kullanıcıların ilanlarını görebilirsiniz.';
+        }
+
+        function toggleSecurityRegistrationCode() {
+            const isSecurity = document.getElementById('reg-role').value === 'security';
+            const group = document.getElementById('security-registration-code-group');
+            const input = document.getElementById('security-registration-code');
+            group.classList.toggle('hidden', !isSecurity);
+            input.required = isSecurity;
+            if (!isSecurity) input.value = '';
+        }
+
+        function isValidPassword(pw) {
+            const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
+            return regex.test(pw);
+        }
+
+        function validateRegisterForm(e) {
+            const email = document.getElementById('reg-email').value.trim();
+            const pw = document.getElementById('reg-password').value;
+            const fullName = [
+                document.getElementById('reg-name').value.trim(),
+                document.getElementById('reg-surname').value.trim()
+            ].filter(Boolean).join(' ');
+            const errorBox = document.getElementById('register-client-error');
+
+            toggleSecurityRegistrationCode();
+
+            if (fullName.length > 140) {
+                e.preventDefault();
+                errorBox.textContent = "Ad ve soyad toplamı en fazla 140 karakter olabilir.";
+                errorBox.classList.add('show');
+                return false;
+            }
+
+            if (!isValidPassword(pw)) {
+                e.preventDefault();
+
+                errorBox.textContent = "Parolanız en az 8 karakter olmalı; büyük harf, küçük harf, rakam ve özel karakter içermelidir.";
+                errorBox.classList.add('show');
+
+                return false;
+            }
+
+            return true;
+        }
+
+        toggleSecurityRegistrationCode();
+    </script>
+    <script src="{{ url_for('static', filename='character-limit.js') }}"></script>
+
+</body>
+</html>

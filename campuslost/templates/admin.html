@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusLost - Güvenlik / Admin Paneli</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b1120;
+            --nav-bg: rgba(11, 17, 32, 0.88);
+            --accent-yellow: #facc15;
+            --accent-yellow-hover: #eab308;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(19, 28, 49, 0.62);
+            --glass-card: rgba(24, 35, 60, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --input-bg: #0f172a;
+            --success-bg: rgba(22, 163, 74, 0.22);
+            --success-text: #4ade80;
+            --warning-bg: rgba(234, 179, 8, 0.2);
+            --warning-text: #fde047;
+            --danger-bg: rgba(220, 38, 38, 0.22);
+            --danger-text: #f87171;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #17233d 0%, var(--bg-dark) 85%);
+            color: var(--text-light);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .floating-bg {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .floating-item {
+            position: absolute;
+            bottom: -60px;
+            user-select: none;
+            opacity: 0.14;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.16; }
+            85% { opacity: 0.16; }
+            100% { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+
+        .logo span {
+            background-color: var(--accent-yellow);
+            color: var(--bg-dark);
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-left: 4px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .nav-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+        .nav-btn.active { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+
+        .nav-btn.active::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 16px;
+            right: 16px;
+            height: 2.5px;
+            background-color: var(--accent-yellow);
+            border-radius: 2px;
+        }
+
+        .profile-menu {
+            position: relative;
+            margin-left: 8px;
+        }
+
+        .profile-avatar-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid rgba(250, 204, 21, 0.5);
+            background-color: var(--accent-yellow);
+            color: var(--bg-dark);
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s, box-shadow 0.2s, background-color 0.2s;
+        }
+
+        .profile-avatar-btn:hover,
+        .profile-avatar-btn[aria-expanded="true"] {
+            background-color: var(--accent-yellow-hover);
+            transform: scale(1.04);
+            box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.18);
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 230px;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+            z-index: 300;
+        }
+
+        .profile-info-row + .profile-info-row {
+            margin-top: 10px;
+        }
+
+        .profile-info-label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .profile-info-value {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-light);
+            word-break: break-word;
+        }
+
+        .profile-role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            width: fit-content;
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.035em;
+            text-transform: uppercase;
+        }
+
+        .profile-menu--security .profile-avatar-btn {
+            background: #facc15;
+            border-color: rgba(253, 224, 71, 0.9);
+            color: #422006;
+        }
+
+        .profile-menu--security .profile-avatar-btn:hover,
+        .profile-menu--security .profile-avatar-btn[aria-expanded="true"] {
+            background: #fde047;
+            box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.22);
+        }
+
+        .profile-menu--security .profile-dropdown {
+            border-color: rgba(250, 204, 21, 0.42);
+            box-shadow: 0 18px 40px rgba(234, 179, 8, 0.17), 0 18px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .profile-role-badge--security {
+            color: #fde68a;
+            background: rgba(234, 179, 8, 0.16);
+            border: 1px solid rgba(250, 204, 21, 0.34);
+        }
+
+        .profile-divider {
+            height: 1px;
+            background: var(--glass-border);
+            margin: 12px 0;
+        }
+
+        .profile-logout-form { margin: 0; }
+
+        .profile-logout-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: rgba(220, 38, 38, 0.16);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            color: #fca5a5;
+            font-size: 13.5px;
+            font-weight: 600;
+            font-family: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .profile-logout-btn:hover {
+            background: rgba(220, 38, 38, 0.32);
+            color: #ffffff;
+        }
+
+        .badge-count {
+            background: var(--accent-yellow);
+            color: var(--bg-dark);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 999px;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px 60px;
+        }
+
+        .flash-toast {
+            background: rgba(22, 163, 74, 0.22);
+            border: 1px solid rgba(74, 222, 128, 0.45);
+            color: #dcfce7;
+            padding: 12px 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .page-title { font-size: 28px; font-weight: 700; }
+        .page-subtitle { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+
+        .primary-btn {
+            background-color: var(--accent-yellow);
+            color: var(--bg-dark);
+            border: none;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .primary-btn:hover { background-color: var(--accent-yellow-hover); }
+
+        .filter-clear-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 10px 14px;
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            border-radius: 10px;
+            background: rgba(220, 38, 38, 0.12);
+            color: #fca5a5;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .filter-clear-btn:hover {
+            background: rgba(220, 38, 38, 0.26);
+            color: #ffffff;
+        }
+
+        .filter-bar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 18px 20px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto auto;
+            gap: 14px;
+            margin-bottom: 24px;
+            align-items: end;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 10px;
+            font-size: 14px;
+            background-color: var(--input-bg);
+            color: #ffffff;
+        }
+
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-yellow); }
+
+        .date-filter-button {
+            width: 100%;
+            min-height: 40px;
+            padding: 10px 13px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 10px;
+            background: var(--input-bg);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .date-filter-button:hover,
+        .date-filter-button:focus {
+            border-color: var(--accent-yellow);
+            outline: none;
+        }
+
+        .custom-date-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(8px);
+        }
+
+        .custom-date-backdrop.hidden {
+            display: none;
+        }
+
+        .custom-date-modal {
+            width: min(340px, calc(100vw - 32px));
+            padding: 18px;
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            background: linear-gradient(145deg, #18243b 0%, #101827 100%);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            color: var(--text-light);
+        }
+
+        .custom-date-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .custom-date-title {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .custom-date-nav {
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-light);
+            cursor: pointer;
+        }
+
+        .custom-date-nav:hover {
+            border-color: var(--accent-yellow);
+            color: var(--accent-yellow);
+        }
+
+        .custom-date-weekdays,
+        .custom-date-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .custom-date-weekdays {
+            margin-bottom: 5px;
+        }
+
+        .custom-date-weekdays span {
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .custom-date-day {
+            aspect-ratio: 1;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text-light);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .custom-date-day:hover {
+            background: rgba(250, 204, 21, 0.12);
+            border-color: rgba(250, 204, 21, 0.35);
+        }
+
+        .custom-date-day.selected {
+            background: var(--accent-yellow);
+            color: #0b1120;
+            font-weight: 800;
+        }
+
+        .custom-date-day.today:not(.selected) {
+            border-color: var(--accent-yellow);
+        }
+
+        .custom-date-day.outside {
+            color: #64748b;
+        }
+
+        .custom-date-day:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .custom-date-day:disabled:hover {
+            background: transparent;
+            border-color: transparent;
+        }
+
+        .custom-date-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .custom-date-clear,
+        .custom-date-close {
+            padding: 8px 12px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .custom-date-clear {
+            border: 1px solid rgba(248, 113, 113, 0.28);
+            background: rgba(220, 38, 38, 0.12);
+            color: #fca5a5;
+        }
+
+        .custom-date-close {
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-light);
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 20px;
+        }
+
+        .item-card {
+            background: var(--glass-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, border-color 0.2s;
+            position: relative;
+        }
+
+        .item-card:hover { transform: translateY(-3px); border-color: rgba(250, 204, 21, 0.45); }
+
+        .card-actions-overlay {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 15;
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(11, 17, 32, 0.85);
+            backdrop-filter: blur(6px);
+            color: #ffffff;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .icon-action-btn.edit:hover { background: var(--accent-yellow); color: var(--bg-dark); border-color: var(--accent-yellow); }
+        .icon-action-btn.delete:hover { background: #dc2626; color: #ffffff; border-color: #ef4444; }
+
+        .item-image {
+            height: 185px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            border-bottom: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            cursor: zoom-in;
+        }
+
+        .item-image > span:not(.zoom-hint):not(.photo-counter),
+        .item-image .item-image-fallback {
+            font-size: 48px;
+            line-height: 1;
+        }
+
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            display: block;
+            font-size: 13px;
+            line-height: 1.4;
+            color: var(--text-muted);
+            transition: transform 0.3s ease;
+        }
+        .item-image:hover img { transform: scale(1.04); }
+
+        .zoom-hint {
+            position: absolute;
+            bottom: 8px;
+            left: 10px;
+            background: rgba(11, 17, 32, 0.82);
+            color: #e2e8f0;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+
+        .item-image:hover .zoom-hint { opacity: 1; }
+
+        .gallery-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(11, 17, 32, 0.82);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 12;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gallery-btn:hover { background: var(--accent-yellow); color: var(--bg-dark); }
+        .gallery-prev { left: 8px; }
+        .gallery-next { right: 8px; }
+
+        .photo-counter {
+            position: absolute;
+            bottom: 8px;
+            right: 10px;
+            background: rgba(11, 17, 32, 0.85);
+            color: #facc15;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            z-index: 12;
+        }
+
+        .item-body {
+            padding: 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .item-top-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .item-title {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .status-pill {
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .status-beklemede { background: var(--warning-bg); color: var(--warning-text); }
+        .status-inceleniyor { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+        .status-teslim { background: var(--success-bg); color: var(--success-text); }
+        .status-bulundu { background: var(--success-bg); color: var(--success-text); }
+        .status-red { background: var(--danger-bg); color: var(--danger-text); }
+
+        .item-meta { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+
+        .secret-note {
+            background: rgba(11, 17, 32, 0.65);
+            border: 1px dashed rgba(250, 204, 21, 0.35);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #e2e8f0;
+        }
+
+        .secret-note strong { color: var(--accent-yellow); }
+
+        /* Form ve Önizleme */
+        .form-card {
+            max-width: 720px;
+            margin: 0 auto;
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 32px;
+        }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 7px; color: #f1f5f9; }
+
+        .photo-upload-box {
+            border: 2px dashed rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            background: rgba(11, 17, 32, 0.5);
+            cursor: pointer;
+        }
+
+        .photo-upload-box:hover { border-color: var(--accent-yellow); }
+        .photo-preview-list { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+        .photo-preview-item { position: relative; display: inline-flex; }
+        .preview-thumb { width: 74px; height: 74px; border-radius: 10px; object-fit: cover; border: 1px solid var(--glass-border); }
+        .photo-remove-button {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            width: 22px;
+            height: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        /* Talepler Sekmesi */
+        .claims-list-container { display: flex; flex-direction: column; gap: 16px; }
+
+        .claim-record-card {
+            background: var(--glass-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .claim-record-card.has-corner-delete {
+            padding-right: 64px;
+        }
+
+        .claim-record-left { display: flex; align-items: flex-start; gap: 18px; flex: 1; min-width: 280px; }
+
+        .claim-thumb {
+            width: 72px;
+            height: 72px;
+            border-radius: 12px;
+            background: #0f172a;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .claim-thumb > span,
+        .claim-thumb .item-image-fallback {
+            font-size: 32px;
+            line-height: 1;
+        }
+
+        .claim-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .claim-details h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 10px; }
+        .claim-owner-info { font-size: 13.5px; color: var(--accent-yellow); font-weight: 600; margin-bottom: 8px; }
+
+        .claim-proof-box {
+            background: rgba(11, 17, 32, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #e2e8f0;
+            line-height: 1.45;
+        }
+
+        .claim-rejection-box {
+            margin-top: 8px;
+            background: rgba(220, 38, 38, 0.14);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #fecaca;
+            line-height: 1.45;
+        }
+
+        .claim-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+        .review-btn {
+            background: rgba(56, 189, 248, 0.16);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .review-btn:hover { background: #0284c7; color: #ffffff; }
+
+        .approve-btn {
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .approve-btn:hover { background: #15803d; }
+
+        .reject-btn {
+            background: rgba(220, 38, 38, 0.18);
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .reject-btn:hover { background: #dc2626; color: #ffffff; }
+
+        .empty-state {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 48px;
+            background: rgba(19, 28, 49, 0.5);
+            border-radius: 16px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        /* Modallar */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            background: #131c31;
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 540px;
+            padding: 28px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.85);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .detail-modal-card { max-width: 780px; padding: 24px; }
+
+        .detail-gallery-box {
+            width: 100%;
+            height: 400px;
+            background: #090e1a;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .detail-gallery-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .detail-gallery-box .emoji-large { font-size: 96px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .close-modal { background: none; border: none; color: var(--text-muted); font-size: 26px; cursor: pointer; line-height: 1; }
+        .hidden { display: none !important; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: var(--glass-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .stat-value.pending { color: var(--warning-text); }
+        .stat-value.approved { color: #7dd3fc; }
+        .stat-value.delivered { color: var(--success-text); }
+
+        .reports-panel {
+            margin-top: 24px;
+            background: var(--glass-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 26px 28px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            width: 100%;
+        }
+
+        .reports-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .reports-legend {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 600;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        .legend-dot.pending { background: var(--warning-text); }
+        .legend-dot.approved { background: #38bdf8; }
+        .legend-dot.delivered { background: var(--success-text); }
+
+        .reports-visual-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .report-visual-card {
+            background: rgba(15, 23, 42, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+
+        .report-visual-title {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .report-visual-title strong {
+            font-size: 15px;
+            color: #ffffff;
+        }
+
+        .report-visual-title span {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .report-bar-row {
+            display: grid;
+            grid-template-columns: 118px 1fr 34px;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .report-bar-row:last-child { margin-bottom: 0; }
+
+        .report-bar-track {
+            height: 9px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.16);
+            overflow: hidden;
+        }
+
+        .report-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            min-width: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .report-bar-fill.pending { background: linear-gradient(90deg, #eab308, #fde047); }
+        .report-bar-fill.approved { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+        .report-bar-fill.delivered { background: linear-gradient(90deg, #16a34a, #4ade80); }
+
+        .report-bar-num {
+            text-align: right;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        .reports-table-wrap {
+            overflow-x: auto;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.42);
+        }
+
+        .reports-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 680px;
+        }
+
+        .reports-table thead th {
+            padding: 13px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            background: rgba(11, 17, 32, 0.6);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .reports-table tbody td {
+            padding: 14px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            vertical-align: middle;
+        }
+
+        .reports-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .reports-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .report-month-cell strong {
+            display: block;
+            color: #ffffff;
+            font-size: 14.5px;
+        }
+
+        .report-month-cell small {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .metric-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 38px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .metric-chip.pending { background: var(--warning-bg); color: var(--warning-text); }
+        .metric-chip.approved { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+        .metric-chip.delivered { background: var(--success-bg); color: var(--success-text); }
+
+        .report-pdf-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pdf-view-btn,
+        .pdf-download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .pdf-view-btn {
+            background: rgba(250, 204, 21, 0.16);
+            border: 1px solid rgba(250, 204, 21, 0.42);
+            color: #fde047;
+        }
+
+        .pdf-view-btn:hover {
+            background: var(--accent-yellow);
+            color: var(--bg-dark);
+        }
+
+        .pdf-download-btn {
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #7dd3fc;
+        }
+
+        .pdf-download-btn:hover {
+            background: #0284c7;
+            color: #ffffff;
+        }
+
+        @media (max-width: 860px) {
+            .filter-bar { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+            .navbar { flex-direction: column; gap: 12px; padding: 14px; }
+            .detail-gallery-box { height: 260px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="floating-bg" id="floating-bg"></div>
+
+    <!-- Üst Navigasyon Menüsü -->
+    <nav class="navbar">
+        <div class="logo">Campus<span>Lost</span></div>
+
+        <div class="nav-links">
+            <button type="button" class="nav-btn active" id="nav-items" onclick="switchSection('items')">İlanlar</button>
+            <button type="button" class="nav-btn" id="nav-add" onclick="switchSection('add')">İlan Ekle</button>
+            <button type="button" class="nav-btn" id="nav-claims" onclick="switchSection('claims')">
+                Talepler {% if pending_claims_count|default(0) > 0 %}<span class="badge-count">{{ pending_claims_count }}</span>{% endif %}
+            </button>
+            <button type="button" class="nav-btn" id="nav-lost" onclick="switchSection('lost')">Kullanıcı Kayıp İlanları</button>
+            <button type="button" class="nav-btn" id="nav-found-reports" onclick="switchSection('found-reports')">
+                Bulunan Bildirimleri {% if pending_found_reports_count|default(0) > 0 %}<span class="badge-count">{{ pending_found_reports_count }}</span>{% endif %}
+            </button>
+            <button type="button" class="nav-btn" id="nav-archive" onclick="switchSection('archive')">Arşiv</button>
+            <button type="button" class="nav-btn" id="nav-stats" onclick="switchSection('stats')">İstatistikler</button>
+            <div class="profile-menu profile-menu--security" id="profile-menu">
+                <button type="button"
+                        class="profile-avatar-btn"
+                        id="profile-menu-btn"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                        aria-label="Güvenlik profili menüsü"
+                        onclick="toggleProfileMenu(event)">
+                    {{ profile_initial|default('K') }}
+                </button>
+                <div class="profile-dropdown hidden" id="profile-dropdown" role="menu">
+                    <div class="profile-info-row">
+                        <span class="profile-info-label">Ad Soyad:</span>
+                        <span class="profile-info-value">{{ profile_name|default('Kullanıcı') }}</span>
+                    </div>
+                    <div class="profile-info-row">
+                        <span class="profile-info-label">Profil Türü:</span>
+                        <span class="profile-role-badge profile-role-badge--security">Güvenlik Görevlisi</span>
+                    </div>
+                    <div class="profile-divider"></div>
+                    <form method="POST" action="{{ url_for('logout') }}" class="profile-logout-form" role="none">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="profile-logout-btn" role="menuitem">Çıkış</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        {% with flash_mesajlari = get_flashed_messages(with_categories=true) %}{% if flash_mesajlari %}
+            {% for category, message in flash_mesajlari %}
+                <div class="flash-toast">{{ message }}</div>
+            {% endfor %}
+        {% endif %}{% endwith %}
+
+        <!-- ================= 1. BÖLÜM: İLANLAR ================= -->
+        <section id="section-items">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Bulunan Eşya Envanteri</h1>
+                    <p class="page-subtitle">Fotoğrafları büyütmek için ilana tıklayın; sağ üstteki ikonlarla düzenleyin veya silin.</p>
+                </div>
+            </div>
+
+            <!-- Filtreleme Formu (GET) -->
+            <form method="GET" action="{{ url_for('admin_dashboard') }}" class="filter-bar">
+                <div class="filter-group">
+                    <label>Anahtar kelime</label>
+                    <input type="text" name="q" maxlength="140" value="{{ request.args.get('q', '') }}" placeholder="Örn. siyah cüzdan, kulaklık...">
+                </div>
+                <div class="filter-group">
+                    <label>Kategori</label>
+                    <select name="category">
+                        <option value="">Tümü</option>
+                        <option value="Cüzdan" {% if request.args.get('category') == 'Cüzdan' %}selected{% endif %}>Cüzdan</option>
+                        <option value="Elektronik" {% if request.args.get('category') == 'Elektronik' %}selected{% endif %}>Elektronik</option>
+                        <option value="Kart" {% if request.args.get('category') == 'Kart' %}selected{% endif %}>Öğrenci / Kimlik Kartı</option>
+                        <option value="Giyim" {% if request.args.get('category') == 'Giyim' %}selected{% endif %}>Giyim & Aksesuar</option>
+                        <option value="Anahtar" {% if request.args.get('category') == 'Anahtar' %}selected{% endif %}>Anahtar</option>
+                        <option value="Diğer" {% if request.args.get('category') == 'Diğer' %}selected{% endif %}>Diğer</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Konum</label>
+                    <select name="location">
+                        <option value="">Tümü</option>
+                        <option value="Kantin" {% if request.args.get('location') == 'Kantin' %}selected{% endif %}>Kantin</option>
+                        <option value="Kütüphane" {% if request.args.get('location') == 'Kütüphane' %}selected{% endif %}>Kütüphane</option>
+                        <option value="Sınıf / Amfi" {% if request.args.get('location') == 'Sınıf / Amfi' %}selected{% endif %}>Sınıf / Amfi</option>
+                        <option value="Koridor" {% if request.args.get('location') == 'Koridor' %}selected{% endif %}>Koridor</option>
+                        <option value="Tuvalet / Lavabo" {% if request.args.get('location') == 'Tuvalet / Lavabo' %}selected{% endif %}>Tuvalet / Lavabo</option>
+                        <option value="Bahçe / Açık Alan" {% if request.args.get('location') == 'Bahçe / Açık Alan' %}selected{% endif %}>Bahçe / Açık Alan</option>
+                        <option value="Yemekhane" {% if request.args.get('location') == 'Yemekhane' %}selected{% endif %}>Yemekhane</option>
+                        <option value="Mescit" {% if request.args.get('location') == 'Mescit' %}selected{% endif %}>Mescit</option>
+                        <option value="Spor Salonu" {% if request.args.get('location') == 'Spor Salonu' %}selected{% endif %}>Spor Salonu</option>
+                        <option value="Laboratuvar" {% if request.args.get('location') == 'Laboratuvar' %}selected{% endif %}>Laboratuvar</option>
+                        <option value="Diğer" {% if request.args.get('location') == 'Diğer' %}selected{% endif %}>Diğer</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Tarih</label>
+                    <button type="button" class="date-filter-button" id="admin-date-button" aria-label="Tarih seç">Tarih seç</button>
+                    <input type="hidden" id="admin-date-picker" name="date" value="{{ request.args.get('date', '') }}">
+                </div>
+                <div class="filter-group">
+                    <label>Durum</label>
+                    <select name="status">
+                        <option value="" {% if not request.args.get('status') %}selected{% endif %}>Tümü</option>
+                        <option value="Beklemede" {% if request.args.get('status') == 'Beklemede' %}selected{% endif %}>Beklemede</option>
+                        <option value="İnceleniyor" {% if request.args.get('status') == 'İnceleniyor' %}selected{% endif %}>İnceleniyor</option>
+                        <option value="Aktif İlan" {% if request.args.get('status') == 'Aktif İlan' %}selected{% endif %}>Aktif İlan</option>
+                        <option value="Bulundu" {% if request.args.get('status') == 'Bulundu' %}selected{% endif %}>Sahibine Teslim Edildi</option>
+                    </select>
+                </div>
+                <button type="submit" class="primary-btn">Filtrele</button>
+                <a class="filter-clear-btn" href="{{ url_for('admin_dashboard') }}">Temizle</a>
+            </form>
+
+            <!-- Veritabanından Gelen İlan Kartları -->
+            <div class="items-grid">
+                {% set active_items = items|rejectattr('status', 'equalto', 'Teslim Edildi')|list %}
+                {% for item in active_items %}
+                <div class="item-card"
+                     data-id="{{ item.id }}"
+                     data-title="{{ item.title }}"
+                     data-category="{{ item.category }}"
+                     data-date="{{ item.found_date|tarih }}"
+                     data-location="{{ item.location }}"
+                     data-status="{{ item.status_value }}"
+                     data-secret="{{ item.secret_note }}"
+                     data-images="{% for img in item.images %}{{ img.url }}{% if not loop.last %},{% endif %}{% endfor %}">
+
+                    <div class="card-actions-overlay">
+                        {% if item.status_value not in ('Bulundu', 'Teslim Edildi') %}
+                        <button type="button" class="icon-action-btn edit" title="İlanı Düzenle" onclick="event.stopPropagation(); openEditModal(this.closest('.item-card'))">⚙️</button>
+                        {% endif %}
+                        <form method="POST" action="{{ url_for('delete_item', item_id=item.id) }}" style="display:inline;" onsubmit="return confirm('Bu ilanı kalıcı olarak silmek istediğinize emin misiniz?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="icon-action-btn delete" title="İlanı Sil" onclick="event.stopPropagation();">🗑️</button>
+                        </form>
+                    </div>
+
+                    <div class="item-image" onclick="openDetailModal(this.closest('.item-card'))">
+                        {% if item.images %}
+                            <img src="{{ item.images[0].url }}" alt="{{ item.title }}" class="card-main-img" onerror="handleCardImageError(this)">
+                            <span class="zoom-hint">🔍 Büyütmek için tıklayın</span>
+                            {% if item.images|length > 1 %}
+                                <button type="button" class="gallery-btn gallery-prev" onclick="stepCardGallery(event, this.closest('.item-card'), -1)">‹</button>
+                                <button type="button" class="gallery-btn gallery-next" onclick="stepCardGallery(event, this.closest('.item-card'), 1)">›</button>
+                                <span class="photo-counter">1 / {{ item.images|length }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span>📦</span>
+                            <span class="zoom-hint">🔍 Detay için tıklayın</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="item-body" onclick="openDetailModal(this.closest('.item-card'))">
+                        <div>
+                            <div class="item-top-row">
+                                <h3 class="item-title">{{ item.title }}</h3>
+                                <span class="status-pill {% if item.status == 'Teslim Edildi' %}status-teslim{% elif item.status == 'Sahibine Teslim Edildi' %}status-bulundu{% elif item.status == 'İnceleniyor' %}status-inceleniyor{% else %}status-beklemede{% endif %}">
+                                    {{ item.status }}
+                                </span>
+                            </div>
+                            <p class="item-meta">{{ item.category }} • {{ item.found_date|tarih }} • {{ item.location }}</p>
+                            {% if item.auto_delete_at %}<p class="item-meta">Akıştan kaldırılma: {{ item.auto_delete_at|tarih_saat }}</p>{% endif %}
+                        </div>
+                        <div class="secret-note">
+                            <strong>Admin Notu:</strong> {{ item.secret_note }}
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <p style="font-size: 16px; font-weight: 600;">Sistemde henüz kayıtlı eşya bulunmuyor</p>
+                    <p style="font-size: 13px; color: #94a3b8; margin-top: 4px;">"İlan Ekle" sekmesinden bulunan eşyaları ekleyebilirsiniz.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- ================= 2. BÖLÜM: İLAN EKLE ================= -->
+        <section id="section-add" class="hidden">
+            <div class="page-header" style="max-width: 720px; margin: 0 auto 24px;">
+                <div>
+                    <h1 class="page-title">Yeni Bulunan Eşya Kaydı</h1>
+                    <p class="page-subtitle">Güvenliğe teslim edilen eşyayı bilgileri ve saklama konumuyla envantere kaydedin.</p>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <form method="POST" action="{{ url_for('add_item') }}" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" id="item-found-report-id" name="found_report_id" value="">
+                    <div id="found-report-link-banner" class="secret-note hidden" style="margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                        <span id="found-report-link-text"></span>
+                        <button type="button" class="nav-btn" style="padding: 6px 10px; font-size: 12px;" onclick="clearFoundReportLink()">Bağlantıyı Kaldır</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Eşya Fotoğrafı (isteğe bağlı, en fazla 1)</label>
+                        <div class="photo-upload-box" onclick="document.getElementById('item-photos').click()">
+                            <p style="font-weight: 600; color: #facc15; margin-bottom: 4px;">📷 Fotoğraf Seçmek İçin Tıklayın</p>
+                            <p style="font-size: 12px; color: #94a3b8;">Eşya başına isteğe bağlı tek fotoğraf</p>
+                            <input type="file" id="item-photos" name="images" accept=".jpg,.jpeg,.png,.webp" multiple class="hidden" onchange="previewLocalFiles(event, 'photo-preview-list')">
+                        </div>
+                        <div class="photo-preview-list" id="photo-preview-list"></div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="item-title">Eşya Adı / Kısa Başlık</label>
+                            <input type="text" id="item-title" name="title" maxlength="140" placeholder="Örn. Siyah Deri Cüzdan" required>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="item-category">Kategori</label>
+                            <select id="item-category" name="category" required>
+                                <option value="Cüzdan">Cüzdan</option>
+                                <option value="Elektronik">Elektronik</option>
+                                <option value="Kart">Öğrenci / Kimlik Kartı</option>
+                                <option value="Giyim">Giyim & Aksesuar</option>
+                                <option value="Anahtar">Anahtar</option>
+                                <option value="Diğer">Diğer</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="item-date-button">Eklenme / Bulunma Tarihi</label>
+                            <button type="button" class="date-filter-button" id="item-date-button" aria-label="Eklenme veya bulunma tarihi seç">Tarih seç</button>
+                            <input type="hidden" id="item-date" name="found_date" value="" required>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="item-location">Bulunma Yeri</label>
+                            <select id="item-location" name="location" required>
+                                <option value="Kantin">Kantin</option>
+                                <option value="Kütüphane">Kütüphane</option>
+                                <option value="Sınıf / Amfi">Sınıf / Amfi</option>
+                                <option value="Koridor">Koridor</option>
+                                <option value="Tuvalet / Lavabo">Tuvalet / Lavabo</option>
+                                <option value="Bahçe / Açık Alan">Bahçe / Açık Alan</option>
+                                <option value="Yemekhane">Yemekhane</option>
+                                <option value="Mescit">Mescit</option>
+                                <option value="Spor Salonu">Spor Salonu</option>
+                                <option value="Laboratuvar">Laboratuvar</option>
+                                <option value="Diğer">Diğer</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="item-storage">Dolap/Raf Kodu</label>
+                        <input type="text" id="item-storage" name="storage_code" maxlength="50" placeholder="Örn. Dolap 12, Raf B" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="item-desc">Açıklama</label>
+                        <textarea id="item-desc" name="description" rows="3" maxlength="140" placeholder="Örn. Siyah, deri, marka etiketi yok. (Herkese açık katalogda görünür.)" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="item-secret">Ayırt Edici Bilgi & Depo Raf Notu (Sadece Admin Görür)</label>
+                        <textarea id="item-secret" name="secret_note" rows="3" maxlength="140" placeholder="Örn. Dolap 12, Raf B. İçinde sarı otobüs kartı ve 150 TL nakit var." required></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                        <button type="button" class="nav-btn" onclick="switchSection('items')">İptal</button>
+                        <button type="submit" class="primary-btn">İlanı Yayınla</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ================= 3. BÖLÜM: TALEPLER ================= -->
+        <section id="section-claims" class="hidden">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Sahiplik Talepleri</h1>
+                    <p class="page-subtitle">Kullanıcıların "Bu İlan Benim" diyerek talep oluşturduğu eşyaları ve talep sahiplerini buradan yönetin.</p>
+                </div>
+            </div>
+
+            <div class="claims-list-container">
+                {% for req in claim_requests %}
+                <div class="claim-record-card has-corner-delete"
+                     data-claim-id="{{ req.id }}"
+                     data-status="{{ req.status }}"
+                     data-title="{{ req.item.title }}"
+                     data-location="{{ req.item.location }}"
+                     data-secret="{{ req.item.secret_note|default('') }}"
+                     data-images="{% for img in req.item.images %}{{ img.url }}{% if not loop.last %},{% endif %}{% endfor %}"
+                     data-owner="{{ req.user.full_name or 'Kullanıcı' }}"
+                     data-created="{{ req.created_at|tarih_saat }}"
+                     data-proof="{{ req.proof_text }}"
+                     data-rejection-reason="{{ req.rejection_reason|default('') }}"
+                     data-approve-url="{{ url_for('approve_claim', claim_id=req.id) }}"
+                     data-reject-url="{{ url_for('reject_claim', claim_id=req.id) }}"
+                     data-deliver-url="{{ url_for('deliver_claim', claim_id=req.id) }}"
+                     data-item-status="{{ req.item.status|default('') }}">
+                    <div class="card-actions-overlay">
+                        <form method="POST" action="{{ url_for('delete_claim', claim_id=req.id) }}" style="display:inline;" onsubmit="return confirm('Bu talebi listeden kaldırmak istediğinize emin misiniz?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="icon-action-btn delete" title="Listeden Kaldır" onclick="event.stopPropagation();">🗑️</button>
+                        </form>
+                    </div>
+                    <div class="claim-record-left">
+                        <div class="claim-thumb">
+                            {% if req.item.images %}
+                                <img src="{{ req.item.images[0].url }}" alt="{{ req.item.title }}" onerror="handleCardImageError(this)">
+                            {% else %}
+                                📦
+                            {% endif %}
+                        </div>
+                        <div class="claim-details">
+                            <h3>
+                                <span>{{ req.item.title }}</span>
+                                <span class="status-pill {% if req.status == 'Onaylandı' %}status-teslim{% elif req.status == 'Reddedildi' %}status-red{% else %}status-beklemede{% endif %}">
+                                    {{ req.status }}
+                                </span>
+                            </h3>
+                            <div class="claim-owner-info">
+                                Talep Eden: {{ req.user.full_name or 'Kullanıcı' }} • {{ req.item.location }} • {{ req.created_at|tarih_saat }}
+                            </div>
+                            <div class="claim-proof-box">
+                                <strong>Ayırt Edici Bilgi Beyanı:</strong> {{ req.proof_text }}
+                            </div>
+                            {% if req.status == 'Reddedildi' and req.rejection_reason %}
+                            <div class="claim-rejection-box">
+                                <strong>Ret Gerekçesi:</strong> {{ req.rejection_reason }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="claim-actions">
+                        <button type="button" class="review-btn" onclick="openClaimReviewModal(this.closest('.claim-record-card'))">🔍 İncele</button>
+                        {% if req.status == 'Beklemede' %}
+                            <form method="POST" action="{{ url_for('approve_claim', claim_id=req.id) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="approve-btn">✓ Onayla</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('reject_claim', claim_id=req.id) }}" class="hidden" aria-hidden="true">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            </form>
+                            <button type="button" class="reject-btn" onclick="openClaimReviewModal(this.closest('.claim-record-card'), true)">✕ Reddet</button>
+                        {% elif req.status == 'Onaylandı' and req.item.status != 'Teslim Edildi' %}
+                            <form method="POST" action="{{ url_for('deliver_claim', claim_id=req.id) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="approve-btn">📦 Teslim Et (Arşive Al)</button>
+                            </form>
+                        {% elif req.status == 'Onaylandı' and req.item.status == 'Teslim Edildi' %}
+                            <span style="font-size: 13px; color: #4ade80; font-weight: 600;">✓ Teslim Edildi (Arşivde){% if req.item.delivered_at %} • {{ req.item.delivered_at|tarih_saat }}{% endif %}</span>
+                        {% else %}
+                            <span style="font-size: 13px; color: #94a3b8; font-weight: 600;">İşlem tamamlandı ({{ req.status }})</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <p style="font-size: 16px; font-weight: 600;">Henüz sahiplik talebi bulunmuyor</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- ================= 4. BÖLÜM: KULLANICI KAYIP İLANLARI ================= -->
+        <section id="section-lost" class="hidden">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Kullanıcı Kayıp İlanları</h1>
+                    <p class="page-subtitle">Kullanıcıların oluşturduğu ilanları inceleyin ve durumlarını güncelleyin.</p>
+                </div>
+            </div>
+
+            <div class="items-grid">
+                {% for item in lost_listings %}
+                <div class="item-card">
+                    <div class="item-image">
+                        {% if item.images %}
+                            <img src="{{ item.images[0].url }}" alt="{{ item.title }}" onerror="handleCardImageError(this)">
+                        {% else %}
+                            <span>📦</span>
+                        {% endif %}
+                    </div>
+                    <div class="item-body">
+                        <div class="item-top-row">
+                            <h3 class="item-title">{{ item.title }}</h3>
+                            <span class="status-pill {% if item.status in ('Sahibine Teslim Edildi', 'Bulundu') %}status-bulundu{% elif item.status == 'İnceleniyor' %}status-inceleniyor{% else %}status-beklemede{% endif %}">
+                                {{ item.status }}
+                            </span>
+                        </div>
+                        <p class="item-meta">{{ item.category }} • {{ item.lost_date|tarih }} • {{ item.location }}</p>
+                        <p class="item-meta">İlan sahibi: {{ item.owner.full_name or 'Kullanıcı' }}</p>
+                        <p class="item-desc">{{ item.description }}</p>
+                        {% if item.status_value == 'Bulundu' %}
+                        <p style="margin-top:14px; font-size:13px; color:#4ade80; font-weight:600;">✓ Sahibine teslim edildi — durum güncellenemez.</p>
+                        {% else %}
+                        <form method="POST" action="{{ url_for('update_lost_item_status', item_id=item.id) }}" style="display:flex; gap:10px; align-items:center; margin-top:14px;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <label for="lost-status-{{ item.id }}">Durum</label>
+                            <select id="lost-status-{{ item.id }}" name="status">
+                                <option value="Aktif İlan" {% if item.status == 'Aktif İlan' %}selected{% endif %}>Aktif İlan</option>
+                                <option value="İnceleniyor" {% if item.status == 'İnceleniyor' %}selected{% endif %}>İnceleniyor</option>
+                                <option value="Eşya Bulundu" {% if item.status == 'Bulundu' %}selected{% endif %}>Bulundu</option>
+                                <option value="Bulundu" {% if item.status_value == 'Bulundu' %}selected{% endif %}>Sahibine Teslim Edildi</option>
+                            </select>
+                            <button type="submit" class="primary-btn">Durumu Kaydet</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <p style="font-size: 16px; font-weight: 600;">Henüz kullanıcı kayıp ilanı yok</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- ================= 5. BÖLÜM: KULLANICI BULUNAN EŞYA BİLDİRİMLERİ ================= -->
+        <section id="section-found-reports" class="hidden">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Bulunan Eşya Bildirimleri</h1>
+                    <p class="page-subtitle">Öğrenci ve personelin bulup bildirdiği eşyalar için teslim bildirimi gönderin, fiziksel teslim sonrası envanter kaydını tamamlayıp onaylayın.</p>
+                </div>
+            </div>
+
+            <div class="claims-list-container">
+                {% for rep in found_reports %}
+                <div class="claim-record-card has-corner-delete">
+                    <div class="card-actions-overlay">
+                        <form method="POST" action="{{ url_for('delete_found_report', report_id=rep.id) }}" style="display:inline;" onsubmit="return confirm('Bu bildirimi listeden kaldırmak istediğinize emin misiniz?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="icon-action-btn delete" title="Listeden Kaldır" onclick="event.stopPropagation();">🗑️</button>
+                        </form>
+                    </div>
+                    <div class="claim-record-left">
+                        <div class="claim-thumb">📦</div>
+                        <div class="claim-details">
+                            <h3>
+                                <span>{{ rep.title }}</span>
+                                <span class="status-pill {% if rep.status == 'Onaylandı' %}status-teslim{% else %}status-beklemede{% endif %}">
+                                    {{ rep.status }}
+                                </span>
+                            </h3>
+                            <div class="claim-owner-info">
+                                Bildiren: {{ rep.reporter.full_name or 'Kullanıcı' }} • {{ rep.category }} • {{ rep.found_date|tarih }} • {{ rep.location }}
+                            </div>
+                            <div class="claim-proof-box">
+                                <strong>Açıklama:</strong> {{ rep.description }}
+                            </div>
+                            {% if rep.status == 'Beklemede' %}
+                                {% if rep.inventory_id %}
+                                <div style="margin-top: 8px; font-size: 12.5px; color: #4ade80; font-weight: 600;">
+                                    ✓ Fiziksel teslim envantere kaydedildi ({{ rep.inventory_code }} • Dolap: {{ rep.storage_code }})
+                                </div>
+                                {% else %}
+                                <div style="margin-top: 8px; font-size: 12.5px; color: #fde047;">
+                                    Fiziksel teslim ve envanter kaydı tamamlanmadan bildirim onaylanamaz.
+                                </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="claim-actions">
+                        {% if rep.status == 'Beklemede' %}
+                            <form method="POST" action="{{ url_for('send_found_report_notification', report_id=rep.id) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit"
+                                        class="review-btn"
+                                        {% if rep.delivery_notification_sent or rep.inventory_id %}disabled style="opacity:0.55; cursor:not-allowed;"{% endif %}>
+                                    {% if rep.delivery_notification_sent %}✓ Bildirim Gönderildi{% else %}Bildirim Gönder{% endif %}
+                                </button>
+                            </form>
+                            {% if not rep.inventory_id %}
+                            <button type="button"
+                                    class="primary-btn"
+                                    data-report-id="{{ rep.id }}"
+                                    data-title="{{ rep.title }}"
+                                    data-category="{{ rep.category }}"
+                                    data-date="{{ rep.found_date_iso }}"
+                                    data-location="{{ rep.location }}"
+                                    data-description="{{ rep.description }}"
+                                    onclick="openFoundReportInventoryForm(this)">
+                                Envantere Kaydet
+                            </button>
+                            {% endif %}
+                            <form method="POST" action="{{ url_for('approve_found_report', report_id=rep.id) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit"
+                                        class="approve-btn"
+                                        {% if not rep.inventory_id %}disabled title="Önce fiziksel teslim alıp envanter ekranından kaydedin." style="opacity:0.55; cursor:not-allowed;"{% endif %}>
+                                    ✓ Onayla
+                                </button>
+                            </form>
+                        {% else %}
+                            <span style="font-size: 13px; color: #4ade80; font-weight: 600;">✓ Onaylandı (Yayında)</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <p style="font-size: 16px; font-weight: 600;">Henüz bulunan eşya bildirimi bulunmuyor</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- ================= 6. BÖLÜM: ARŞİV (TESLİM EDİLENLER) ================= -->
+        <section id="section-archive" class="hidden">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Teslim Edilen Eşyalar Arşivi</h1>
+                    <p class="page-subtitle">Onaylı sahiplerine teslim edilen ve aktif katalogdan arşive çekilen eşyalar. Aylık Excel kayıt defteri her ay başında otomatik yenilenir.</p>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    <button type="button" class="review-btn" onclick="openArchiveExcelModal()">
+                        📊 Exceli Görüntüle
+                    </button>
+                    <a class="primary-btn"
+                       style="text-decoration:none;"
+                       href="/api/security/archive/excel/?month={{ archive_excel_month|default(stats.month) }}">
+                        ⬇ Excel İndir
+                    </a>
+                </div>
+            </div>
+
+            <div class="claims-list-container">
+                {% for item in archived_items %}
+                <div class="claim-record-card has-corner-delete"
+                     data-id="{{ item.id }}"
+                     data-title="{{ item.title }}"
+                     data-category="{{ item.category }}"
+                     data-date="{{ item.found_date|tarih }}"
+                     data-location="{{ item.location }}"
+                     data-status="{{ item.status_value }}"
+                     data-secret="{{ item.secret_note }}"
+                     data-images="{% for img in item.images %}{{ img.url }}{% if not loop.last %},{% endif %}{% endfor %}">
+                    <div class="card-actions-overlay">
+                        <form method="POST" action="{{ url_for('delete_archived_item', item_id=item.id) }}" style="display:inline;" onsubmit="return confirm('Bu arşiv kaydını listeden kaldırmak istediğinize emin misiniz?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="icon-action-btn delete" title="Arşivden Kaldır" onclick="event.stopPropagation();">🗑️</button>
+                        </form>
+                    </div>
+                    <div class="claim-record-left">
+                        <div class="claim-thumb">
+                            {% if item.images %}
+                                <img src="{{ item.images[0].url }}" alt="{{ item.title }}" onerror="handleCardImageError(this)">
+                            {% else %}
+                                📦
+                            {% endif %}
+                        </div>
+                        <div class="claim-details">
+                            <h3>
+                                <span>{{ item.title }}</span>
+                                <span class="status-pill status-teslim">Teslim Edildi</span>
+                            </h3>
+                            <div class="claim-owner-info">
+                                {{ item.category }} • {{ item.found_date|tarih }} • {{ item.location }}
+                            </div>
+                            <div class="claim-proof-box">
+                                <strong>Admin Notu:</strong> {{ item.secret_note }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <p style="font-size: 16px; font-weight: 600;">Arşivde teslim edilmiş eşya bulunmuyor</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- ================= 6. BÖLÜM: İSTATİSTİKLER ================= -->
+        <section id="section-stats" class="hidden">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">İstatistikler</h1>
+                </div>
+                <a class="primary-btn"
+                   style="text-decoration:none;"
+                   href="/api/security/reports/monthly/pdf/?month={{ stats.month }}"
+                   target="_blank"
+                   rel="noopener">
+                    📄 Bu Ayın PDF Raporu
+                </a>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card" id="stat-pending">
+                    <div class="stat-label">Bu Ay Envantere Eklenen</div>
+                    <div class="stat-value pending">{{ stats.inventory_created_count|default(stats.pending_count|default(0)) }}</div>
+                </div>
+                <div class="stat-card" id="stat-approved">
+                    <div class="stat-label">Bu Ay Onaylanan Talepler</div>
+                    <div class="stat-value approved">{{ stats.approved_count|default(0) }}</div>
+                </div>
+                <div class="stat-card" id="stat-delivered">
+                    <div class="stat-label">Bu Ay Teslim Edilen Eşyalar</div>
+                    <div class="stat-value delivered">{{ stats.delivered_count|default(0) }}</div>
+                </div>
+            </div>
+
+            <div class="reports-panel">
+                <div class="reports-panel-header">
+                    <div>
+                        <h2 style="font-size:20px; font-weight:700;">Aylık Rapor Geçmişi</h2>
+                        <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">Dönemsel grafik özeti ve indirilebilir görsel PDF istatistik raporları.</p>
+                    </div>
+                    <div class="reports-legend">
+                        <span class="legend-item"><span class="legend-dot pending"></span>Envantere Eklenen</span>
+                        <span class="legend-item"><span class="legend-dot approved"></span>Onaylanan Talepler</span>
+                        <span class="legend-item"><span class="legend-dot delivered"></span>Teslim Edilen</span>
+                    </div>
+                </div>
+
+                {% if monthly_reports %}
+                <div class="reports-visual-list">
+                    {% for report in monthly_reports[:6] %}
+                    <div class="report-visual-card">
+                        <div class="report-visual-title">
+                            <strong>{{ report.month_label }}</strong>
+                            <span>{{ report.month }}</span>
+                        </div>
+                        <div class="report-bar-row">
+                            <span>Envantere Eklenen</span>
+                            <div class="report-bar-track">
+                                <div class="report-bar-fill pending" style="width: {{ report.inv_pct if report.inventory_created_count > 0 else 0 }}%;"></div>
+                            </div>
+                            <span class="report-bar-num">{{ report.inventory_created_count }}</span>
+                        </div>
+                        <div class="report-bar-row">
+                            <span>Onaylanan Talepler</span>
+                            <div class="report-bar-track">
+                                <div class="report-bar-fill approved" style="width: {{ report.app_pct if report.approved_count > 0 else 0 }}%;"></div>
+                            </div>
+                            <span class="report-bar-num">{{ report.approved_count }}</span>
+                        </div>
+                        <div class="report-bar-row">
+                            <span>Teslim Edilen</span>
+                            <div class="report-bar-track">
+                                <div class="report-bar-fill delivered" style="width: {{ report.del_pct if report.delivered_count > 0 else 0 }}%;"></div>
+                            </div>
+                            <span class="report-bar-num">{{ report.delivered_count }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="reports-table-wrap">
+                    <table class="reports-table">
+                        <thead>
+                            <tr>
+                                <th>Dönem</th>
+                                <th>Envantere Eklenen</th>
+                                <th>Onaylanan Talepler</th>
+                                <th>Teslim Edilen</th>
+                                <th>PDF Raporu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for report in monthly_reports %}
+                            <tr>
+                                <td class="report-month-cell">
+                                    <strong>{{ report.month_label }}</strong>
+                                    <small>{{ report.month }}</small>
+                                </td>
+                                <td><span class="metric-chip pending">{{ report.inventory_created_count }}</span></td>
+                                <td><span class="metric-chip approved">{{ report.approved_count }}</span></td>
+                                <td><span class="metric-chip delivered">{{ report.delivered_count }}</span></td>
+                                <td>
+                                    <div class="report-pdf-actions">
+                                        <a class="pdf-view-btn"
+                                           href="/api/security/reports/monthly/pdf/?month={{ report.month }}"
+                                           target="_blank"
+                                           rel="noopener">
+                                            📄 PDF Görüntüle
+                                        </a>
+                                        <a class="pdf-download-btn"
+                                           href="/api/security/reports/monthly/pdf/?month={{ report.month }}&amp;download=1">
+                                            ⬇ İndir
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <p style="font-size:15px; font-weight:600;">Henüz oluşturulmuş aylık rapor yok</p>
+                    <p style="font-size:13px; color:#94a3b8; margin-top:4px;">Envantere eşya eklendiğinde dönemsel istatistikler ve PDF raporları burada otomatik oluşur.</p>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ================= AYLIK EXCEL KAYIT DEFTERİ GÖRÜNTÜLEME MODALI ================= -->
+    <div class="modal-backdrop" id="archive-excel-modal" onclick="if(event.target === this) closeArchiveExcelModal()">
+        <div class="modal-card" style="max-width: 1120px; padding: 26px;">
+            <div class="modal-header" style="margin-bottom: 12px;">
+                <div>
+                    <h2 style="font-size: 20px;">📊 Aylık Excel Kayıt Defteri — {{ archive_excel_month_label|default(stats.month) }}</h2>
+                    <p style="font-size: 13px; color: #94a3b8; margin-top: 4px;">
+                        Toplam {{ archive_excel_rows|default([])|length }} teslim kaydı • Arşiv listesinden çöp kutusuyla kaldırılan kayıtlar burada korunur; yeni ay başında defter otomatik sıfırlanır.
+                    </p>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <a class="primary-btn"
+                       style="text-decoration:none; padding: 8px 14px; font-size: 13px;"
+                       href="/api/security/archive/excel/?month={{ archive_excel_month|default(stats.month) }}">
+                        ⬇ Excel (.xlsx) İndir
+                    </a>
+                    <button type="button" class="close-modal" onclick="closeArchiveExcelModal()">&times;</button>
+                </div>
+            </div>
+
+            <div class="reports-table-wrap">
+                <table class="reports-table" style="min-width: 920px;">
+                    <thead>
+                        <tr>
+                            <th>Sıra</th>
+                            <th>Envanter Kodu</th>
+                            <th>Eşya Adı</th>
+                            <th>Türü</th>
+                            <th>Konumu</th>
+                            <th>Kaybolma Tarihi</th>
+                            <th>Bulunma Tarihi</th>
+                            <th>Teslim Tarihi</th>
+                            <th>Kime Verildiği</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in archive_excel_rows|default([]) %}
+                        <tr>
+                            <td>{{ row.row_number }}</td>
+                            <td><strong>{{ row.inventory_code }}</strong></td>
+                            <td>{{ row.item_name }}</td>
+                            <td>{{ row.category }}</td>
+                            <td>{{ row.location }}</td>
+                            <td>{{ row.lost_date }}</td>
+                            <td>{{ row.found_date }}</td>
+                            <td>{{ row.delivered_at }}</td>
+                            <td><strong style="color:#4ade80;">{{ row.delivered_to }}</strong></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" style="text-align:center; padding: 28px; color: #94a3b8;">
+                                {{ archive_excel_month_label|default(stats.month) }} dönemi için henüz teslim edilen eşya kaydı bulunmuyor.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= BÜYÜK DETAY / FOTOĞRAF İNCELEME MODALI ================= -->
+    <div class="modal-backdrop" id="detail-modal" onclick="if(event.target === this) closeDetailModal()">
+        <div class="modal-card detail-modal-card">
+            <div class="modal-header">
+                <div>
+                    <h2 id="detail-title" style="font-size: 22px;"></h2>
+                    <p id="detail-meta" style="font-size: 13px; color: #94a3b8; margin-top: 3px;"></p>
+                </div>
+                <button type="button" class="close-modal" onclick="closeDetailModal()">&times;</button>
+            </div>
+
+            <div class="detail-gallery-box" id="detail-gallery-box"></div>
+
+            <div class="secret-note" style="font-size: 13.5px; padding: 14px;" id="detail-secret"></div>
+        </div>
+    </div>
+
+    <!-- ================= TALEP İNCELEME & KARAR MODALI ================= -->
+    <div class="modal-backdrop" id="claim-review-modal" onclick="if(event.target === this) closeClaimReviewModal()">
+        <div class="modal-card detail-modal-card">
+            <div class="modal-header">
+                <div>
+                    <h2 id="review-title" style="font-size: 22px;"></h2>
+                    <p id="review-meta" style="font-size: 13px; color: #94a3b8; margin-top: 3px;"></p>
+                </div>
+                <button type="button" class="close-modal" onclick="closeClaimReviewModal()">&times;</button>
+            </div>
+
+            <div class="detail-gallery-box" id="review-gallery-box" style="height: 260px;"></div>
+
+            <div class="secret-note" style="font-size: 13.5px; padding: 14px; margin-bottom: 12px;" id="review-secret"></div>
+
+            <div class="claim-proof-box" style="margin-bottom: 12px;" id="review-proof"></div>
+
+            <div class="claim-rejection-box hidden" style="margin-bottom: 12px;" id="review-saved-rejection"></div>
+
+            <div id="review-decision-area" class="hidden" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--glass-border);">
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 14px;">
+                    <form id="review-approve-form" method="POST" action="">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="approve-btn">✓ Talebi Onayla</button>
+                    </form>
+                </div>
+
+                <form id="review-reject-form" method="POST" action="">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-group">
+                        <label for="review-rejection-reason">Ret Gerekçesi (Reddetmek için zorunlu)</label>
+                        <textarea id="review-rejection-reason" name="rejection_reason" rows="3" maxlength="140" placeholder="Örn. Belirtilen ayırt edici özellik envanter kaydıyla eşleşmiyor..." required></textarea>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                        <button type="button" class="nav-btn" onclick="closeClaimReviewModal()">Kapat</button>
+                        <button type="submit" class="reject-btn">✕ Gerekçeli Reddet</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="review-deliver-area" class="hidden" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--glass-border); display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="nav-btn" onclick="closeClaimReviewModal()">Kapat</button>
+                <form id="review-deliver-form" method="POST" action="">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="approve-btn">📦 Teslim Et (Arşive Al)</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= DÜZENLEME MODALI ================= -->
+    <div class="modal-backdrop" id="edit-modal" onclick="if(event.target === this) closeEditModal()">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 style="font-size: 19px;">İlanı Düzenle</h2>
+                <button type="button" class="close-modal" onclick="closeEditModal()">&times;</button>
+            </div>
+            <form id="edit-item-form" method="POST" action="" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <label>Fotoğrafı Ekle veya Değiştir (en fazla 1)</label>
+                    <div class="photo-preview-list" id="edit-current-photo-preview"></div>
+                    <input type="hidden" id="edit-remove-image" name="remove_image" value="">
+                    <div class="photo-upload-box" style="padding: 12px;" onclick="document.getElementById('edit-photos-input').click()">
+                        <p style="font-size: 13px; font-weight: 600; color: #facc15;">+ Fotoğraf Seç</p>
+                        <input type="file" id="edit-photos-input" name="new_images" accept="image/*" multiple class="hidden" onchange="previewLocalFiles(event, 'edit-new-preview-list')">
+                    </div>
+                    <div class="photo-preview-list" id="edit-new-preview-list"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Eşya Adı</label>
+                    <input type="text" id="edit-title" name="title" maxlength="140" required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Kategori</label>
+                        <select id="edit-category" name="category">
+                            <option value="Cüzdan">Cüzdan</option>
+                            <option value="Elektronik">Elektronik</option>
+                            <option value="Kart">Öğrenci / Kimlik Kartı</option>
+                            <option value="Giyim">Giyim & Aksesuar</option>
+                            <option value="Anahtar">Anahtar</option>
+                            <option value="Diğer">Diğer</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Durum</label>
+                        <select id="edit-status" name="status">
+                            <option value="Beklemede">Beklemede</option>
+                            <option value="Aktif İlan">Aktif İlan</option>
+                            <option value="İnceleniyor">İnceleniyor</option>
+                            <option value="Bulundu">Sahibine Teslim Edildi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Konum</label>
+                    <select id="edit-location" name="location" required>
+                        <option value="Kantin">Kantin</option>
+                        <option value="Kütüphane">Kütüphane</option>
+                        <option value="Sınıf / Amfi">Sınıf / Amfi</option>
+                        <option value="Koridor">Koridor</option>
+                        <option value="Tuvalet / Lavabo">Tuvalet / Lavabo</option>
+                        <option value="Bahçe / Açık Alan">Bahçe / Açık Alan</option>
+                        <option value="Yemekhane">Yemekhane</option>
+                        <option value="Mescit">Mescit</option>
+                        <option value="Spor Salonu">Spor Salonu</option>
+                        <option value="Laboratuvar">Laboratuvar</option>
+                        <option value="Diğer">Diğer</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Gizli Ayırt Edici Not / Dolap Konumu</label>
+                    <textarea id="edit-secret" name="secret_note" rows="2" maxlength="140" required></textarea>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="nav-btn" onclick="closeEditModal()">Vazgeç</button>
+                    <button type="submit" class="primary-btn">Değişiklikleri Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function createFloatingItems() {
+            const container = document.getElementById('floating-bg');
+            const emojis = ['📱', '🎒', '👛', '🎧', '🔑', '⌚', '🧥', '🖊️', '💳', '👓', '💻', '☂️'];
+            for (let i = 0; i < 36; i++) {
+                const span = document.createElement('span');
+                span.classList.add('floating-item');
+                span.textContent = emojis[i % emojis.length];
+                span.style.left = `${Math.random() * 98}%`;
+                span.style.fontSize = `${20 + Math.random() * 18}px`;
+                span.style.animationDuration = `${22 + Math.random() * 20}s`;
+                span.style.animationDelay = `${-(Math.random() * 35)}s`;
+                container.appendChild(span);
+            }
+        })();
+
+        function setupDateFilter(buttonId, pickerId, options = {}) {
+            const button = document.getElementById(buttonId);
+            const picker = document.getElementById(pickerId);
+            if (!button || !picker) return;
+            const { maxDate = '', allowClear = true } = options;
+
+            const formatDate = (value) => {
+                if (!value) return 'Tarih seç';
+                const parts = value.split('-');
+                return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : value;
+            };
+            const monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+            const parseIso = (value) => {
+                if (!value) return null;
+                const parts = value.split('-').map(Number);
+                return parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : null;
+            };
+            const toIso = (date) => [
+                date.getFullYear(),
+                String(date.getMonth() + 1).padStart(2, '0'),
+                String(date.getDate()).padStart(2, '0')
+            ].join('-');
+
+            const backdrop = document.createElement('div');
+            backdrop.className = 'custom-date-backdrop hidden';
+            backdrop.innerHTML = `
+                <div class="custom-date-modal" role="dialog" aria-modal="true" aria-label="Tarih seç">
+                    <div class="custom-date-header">
+                        <button type="button" class="custom-date-nav" data-action="prev" aria-label="Önceki ay">‹</button>
+                        <div class="custom-date-title"></div>
+                        <button type="button" class="custom-date-nav" data-action="next" aria-label="Sonraki ay">›</button>
+                    </div>
+                    <div class="custom-date-weekdays">
+                        <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+                    </div>
+                    <div class="custom-date-grid"></div>
+                    <div class="custom-date-actions">
+                        <button type="button" class="custom-date-clear">Temizle</button>
+                        <button type="button" class="custom-date-close">Kapat</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(backdrop);
+
+            const title = backdrop.querySelector('.custom-date-title');
+            const grid = backdrop.querySelector('.custom-date-grid');
+            let visibleDate = parseIso(picker.value) || new Date();
+            visibleDate = new Date(visibleDate.getFullYear(), visibleDate.getMonth(), 1);
+
+            const render = () => {
+                title.textContent = `${monthNames[visibleDate.getMonth()]} ${visibleDate.getFullYear()}`;
+                grid.innerHTML = '';
+                const first = new Date(visibleDate.getFullYear(), visibleDate.getMonth(), 1);
+                const mondayOffset = (first.getDay() + 6) % 7;
+                const start = new Date(first);
+                start.setDate(first.getDate() - mondayOffset);
+                const todayIso = toIso(new Date());
+
+                for (let i = 0; i < 42; i++) {
+                    const date = new Date(start);
+                    date.setDate(start.getDate() + i);
+                    const iso = toIso(date);
+                    const day = document.createElement('button');
+                    day.type = 'button';
+                    day.className = 'custom-date-day';
+                    day.textContent = date.getDate();
+                    if (date.getMonth() !== visibleDate.getMonth()) day.classList.add('outside');
+                    if (iso === todayIso) day.classList.add('today');
+                    if (iso === picker.value) day.classList.add('selected');
+                    if (maxDate && iso > maxDate) day.disabled = true;
+                    day.addEventListener('click', () => {
+                        if (day.disabled) return;
+                        picker.value = iso;
+                        picker.dispatchEvent(new Event('change', { bubbles: true }));
+                        backdrop.classList.add('hidden');
+                    });
+                    grid.appendChild(day);
+                }
+            };
+
+            button.textContent = formatDate(picker.value);
+            button.addEventListener('click', () => {
+                const selected = parseIso(picker.value);
+                visibleDate = selected
+                    ? new Date(selected.getFullYear(), selected.getMonth(), 1)
+                    : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+                render();
+                backdrop.classList.remove('hidden');
+            });
+            picker.addEventListener('change', () => {
+                button.textContent = formatDate(picker.value);
+            });
+            backdrop.querySelector('[data-action="prev"]').addEventListener('click', () => {
+                visibleDate = new Date(visibleDate.getFullYear(), visibleDate.getMonth() - 1, 1);
+                render();
+            });
+            backdrop.querySelector('[data-action="next"]').addEventListener('click', () => {
+                visibleDate = new Date(visibleDate.getFullYear(), visibleDate.getMonth() + 1, 1);
+                render();
+            });
+            const clearButton = backdrop.querySelector('.custom-date-clear');
+            if (!allowClear) {
+                clearButton.style.display = 'none';
+            } else {
+                clearButton.addEventListener('click', () => {
+                    picker.value = '';
+                    picker.dispatchEvent(new Event('change', { bubbles: true }));
+                    backdrop.classList.add('hidden');
+                });
+            }
+            backdrop.querySelector('.custom-date-close').addEventListener('click', () => backdrop.classList.add('hidden'));
+            backdrop.addEventListener('click', (event) => {
+                if (event.target === backdrop) backdrop.classList.add('hidden');
+            });
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') backdrop.classList.add('hidden');
+            });
+        }
+
+        const today = new Date();
+        const todayIso = [
+            today.getFullYear(),
+            String(today.getMonth() + 1).padStart(2, '0'),
+            String(today.getDate()).padStart(2, '0')
+        ].join('-');
+        setupDateFilter('admin-date-button', 'admin-date-picker');
+        const itemDate = document.getElementById('item-date');
+        if (itemDate) {
+            itemDate.value = todayIso;
+            setupDateFilter('item-date-button', 'item-date', { maxDate: todayIso, allowClear: false });
+        }
+
+        function clearFoundReportLink() {
+            const hiddenInput = document.getElementById('item-found-report-id');
+            const banner = document.getElementById('found-report-link-banner');
+            const text = document.getElementById('found-report-link-text');
+            if (hiddenInput) hiddenInput.value = '';
+            if (text) text.textContent = '';
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function openFoundReportInventoryForm(button) {
+            if (!button) return;
+            switchSection('add');
+            const reportId = button.dataset.reportId || '';
+            const title = button.dataset.title || '';
+            const category = button.dataset.category || '';
+            const foundDate = button.dataset.date || '';
+            const location = button.dataset.location || '';
+            const description = button.dataset.description || '';
+
+            const hiddenInput = document.getElementById('item-found-report-id');
+            const banner = document.getElementById('found-report-link-banner');
+            const bannerText = document.getElementById('found-report-link-text');
+            if (hiddenInput) hiddenInput.value = reportId;
+            if (bannerText) {
+                bannerText.textContent = `Bulunan eşya bildirimi (#${reportId} - ${title}) için fiziksel teslim envanter kaydı oluşturuluyor.`;
+            }
+            if (banner) banner.classList.remove('hidden');
+
+            const titleInput = document.getElementById('item-title');
+            const categorySelect = document.getElementById('item-category');
+            const dateInput = document.getElementById('item-date');
+            const locationSelect = document.getElementById('item-location');
+            const descInput = document.getElementById('item-desc');
+            const storageInput = document.getElementById('item-storage');
+
+            if (titleInput) titleInput.value = title;
+            if (categorySelect && category) categorySelect.value = category;
+            if (dateInput && foundDate) {
+                dateInput.value = foundDate;
+                dateInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            if (locationSelect && location) {
+                const hasOption = Array.from(locationSelect.options).some(opt => opt.value === location);
+                if (!hasOption) {
+                    const opt = document.createElement('option');
+                    opt.value = location;
+                    opt.textContent = location;
+                    locationSelect.appendChild(opt);
+                }
+                locationSelect.value = location;
+            }
+            if (descInput) descInput.value = description;
+            if (storageInput) storageInput.focus();
+        }
+
+        function switchSection(sec) {
+            if (sec !== 'add') clearFoundReportLink();
+            ['items', 'add', 'claims', 'lost', 'found-reports', 'archive', 'stats'].forEach(id => {
+                document.getElementById(`section-${id}`).classList.add('hidden');
+                document.getElementById(`nav-${id}`).classList.remove('active');
+            });
+            document.getElementById(`section-${sec}`).classList.remove('hidden');
+            document.getElementById(`nav-${sec}`).classList.add('active');
+        }
+
+        function previewLocalFiles(e, targetListId) {
+            const list = document.getElementById(targetListId);
+            if (e.target.files.length > 1) {
+                window.alert('Yalnızca bir fotoğraf yükleyebilirsiniz.');
+                e.target.value = '';
+                list.innerHTML = "";
+                return;
+            }
+            list.innerHTML = "";
+            Array.from(e.target.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    addPhotoPreview(list, ev.target.result, file.name, () => {
+                        e.target.value = '';
+                        list.innerHTML = "";
+                    });
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function addPhotoPreview(list, src, alt, onRemove) {
+            const preview = document.createElement('span');
+            preview.className = 'photo-preview-item';
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = alt;
+            img.className = 'preview-thumb';
+            const removeButton = document.createElement('button');
+            removeButton.type = 'button';
+            removeButton.className = 'photo-remove-button';
+            removeButton.textContent = '×';
+            removeButton.title = 'Fotoğrafı sil';
+            removeButton.setAttribute('aria-label', 'Fotoğrafı sil');
+            removeButton.addEventListener('click', event => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (window.confirm('Bu fotoğrafı silmek istiyor musunuz?')) onRemove();
+            });
+            preview.append(img, removeButton);
+            list.appendChild(preview);
+        }
+
+        function handleCardImageError(imgEl) {
+            if (!imgEl || imgEl.dataset.fallbackApplied) return;
+            imgEl.dataset.fallbackApplied = '1';
+            imgEl.style.display = 'none';
+            const box = imgEl.parentElement;
+            if (box && !box.querySelector('.item-image-fallback')) {
+                const span = document.createElement('span');
+                span.className = 'item-image-fallback';
+                span.textContent = '📦';
+                box.insertBefore(span, imgEl);
+            }
+        }
+
+        function stepCardGallery(event, cardEl, dir) {
+            event.stopPropagation();
+            const images = cardEl.dataset.images ? cardEl.dataset.images.split(',') : [];
+            if (images.length <= 1) return;
+            let idx = Number(cardEl.dataset.imgIdx || 0);
+            idx = (idx + dir + images.length) % images.length;
+            cardEl.dataset.imgIdx = idx;
+            const mainImg = cardEl.querySelector('.card-main-img');
+            if (mainImg) {
+                delete mainImg.dataset.fallbackApplied;
+                mainImg.style.display = '';
+                const fallback = mainImg.parentElement && mainImg.parentElement.querySelector('.item-image-fallback');
+                if (fallback) fallback.remove();
+                mainImg.src = images[idx];
+            }
+            cardEl.querySelector('.photo-counter').textContent = `${idx + 1} / ${images.length}`;
+        }
+
+        let currentDetailImages = [];
+        let currentDetailIdx = 0;
+
+        function openDetailModal(cardEl) {
+            document.getElementById('detail-title').textContent = cardEl.dataset.title;
+            document.getElementById('detail-meta').textContent = `${cardEl.dataset.category} • ${cardEl.dataset.date} • ${cardEl.dataset.location} • Durum: ${cardEl.dataset.status}`;
+            document.getElementById('detail-secret').innerHTML = `<strong>Admin Notu & Depo Konumu:</strong> ${cardEl.dataset.secret}`;
+
+            currentDetailImages = cardEl.dataset.images ? cardEl.dataset.images.split(',').filter(Boolean) : [];
+            currentDetailIdx = Number(cardEl.dataset.imgIdx || 0);
+            renderDetailGallery();
+            document.getElementById('detail-modal').classList.add('open');
+        }
+
+        function renderDetailGallery() {
+            const box = document.getElementById('detail-gallery-box');
+            if (currentDetailImages.length > 0) {
+                box.innerHTML = `
+                    <img src="${currentDetailImages[currentDetailIdx]}" alt="Eşya Fotoğrafı">
+                    ${currentDetailImages.length > 1 ? `
+                        <button type="button" class="gallery-btn gallery-prev" style="width:38px; height:38px; font-size:20px;" onclick="stepDetailPhoto(-1)">‹</button>
+                        <button type="button" class="gallery-btn gallery-next" style="width:38px; height:38px; font-size:20px;" onclick="stepDetailPhoto(1)">›</button>
+                        <span class="photo-counter" style="font-size:13px; padding:4px 12px;">${currentDetailIdx + 1} / ${currentDetailImages.length}</span>
+                    ` : ''}
+                `;
+            } else {
+                box.innerHTML = `<span class="emoji-large">📦</span>`;
+            }
+        }
+
+        function stepDetailPhoto(dir) {
+            if (currentDetailImages.length <= 1) return;
+            currentDetailIdx = (currentDetailIdx + dir + currentDetailImages.length) % currentDetailImages.length;
+            renderDetailGallery();
+        }
+
+        function closeDetailModal() { document.getElementById('detail-modal').classList.remove('open'); }
+
+        function openArchiveExcelModal() {
+            const modal = document.getElementById('archive-excel-modal');
+            if (modal) modal.classList.add('open');
+        }
+
+        function closeArchiveExcelModal() {
+            const modal = document.getElementById('archive-excel-modal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        function openEditModal(cardEl) {
+            const itemId = cardEl.dataset.id;
+            const form = document.getElementById('edit-item-form');
+            form.action = `/panel/items/${itemId}/edit/`;
+            document.getElementById('edit-title').value = cardEl.dataset.title;
+            document.getElementById('edit-category').value = cardEl.dataset.category;
+            document.getElementById('edit-status').value = cardEl.dataset.status;
+            document.getElementById('edit-location').value = cardEl.dataset.location;
+            document.getElementById('edit-secret').value = cardEl.dataset.secret;
+            document.getElementById('edit-photos-input').value = "";
+            document.getElementById('edit-new-preview-list').innerHTML = "";
+            const removeImageInput = document.getElementById('edit-remove-image');
+            removeImageInput.value = "";
+            const currentPhotoPreview = document.getElementById('edit-current-photo-preview');
+            currentPhotoPreview.innerHTML = "";
+            const currentImages = (cardEl.dataset.images || "").split(",").filter(Boolean);
+            if (currentImages.length) {
+                addPhotoPreview(
+                    currentPhotoPreview,
+                    currentImages[0],
+                    `Mevcut fotoğraf: ${cardEl.dataset.title}`,
+                    () => {
+                        removeImageInput.value = "1";
+                        form.requestSubmit();
+                    }
+                );
+            }
+            document.getElementById('edit-modal').classList.add('open');
+        }
+
+        function closeEditModal() { document.getElementById('edit-modal').classList.remove('open'); }
+
+        function setLabeledText(el, label, value) {
+            el.textContent = '';
+            const strong = document.createElement('strong');
+            strong.textContent = label + ' ';
+            el.appendChild(strong);
+            el.appendChild(document.createTextNode(value));
+        }
+
+        function openClaimReviewModal(cardEl, focusReject = false) {
+            const claimId = cardEl.dataset.claimId;
+            const status = cardEl.dataset.status || '';
+            const images = cardEl.dataset.images ? cardEl.dataset.images.split(',').filter(Boolean) : [];
+            const secret = cardEl.dataset.secret || '';
+            const rejectionReason = cardEl.dataset.rejectionReason || '';
+
+            document.getElementById('review-title').textContent = cardEl.dataset.title;
+            document.getElementById('review-meta').textContent = `Talep Eden: ${cardEl.dataset.owner} • ${cardEl.dataset.location} • ${cardEl.dataset.created} • Durum: ${status}`;
+
+            const galleryBox = document.getElementById('review-gallery-box');
+            galleryBox.innerHTML = images.length > 0
+                ? `<img src="${images[0]}" alt="Eşya Fotoğrafı">`
+                : `<span class="emoji-large">📦</span>`;
+
+            const secretBox = document.getElementById('review-secret');
+            if (secret) {
+                setLabeledText(secretBox, 'Admin Notu & Depo Konumu:', secret);
+                secretBox.classList.remove('hidden');
+            } else {
+                secretBox.classList.add('hidden');
+            }
+
+            setLabeledText(document.getElementById('review-proof'), 'Ayırt Edici Bilgi Beyanı:', cardEl.dataset.proof);
+
+            const savedRejectBox = document.getElementById('review-saved-rejection');
+            if (status === 'Reddedildi' && rejectionReason) {
+                setLabeledText(savedRejectBox, 'Ret Gerekçesi:', rejectionReason);
+                savedRejectBox.classList.remove('hidden');
+            } else {
+                savedRejectBox.classList.add('hidden');
+            }
+
+            const decisionArea = document.getElementById('review-decision-area');
+            const deliverArea = document.getElementById('review-deliver-area');
+            const reasonInput = document.getElementById('review-rejection-reason');
+            const itemStatus = cardEl.dataset.itemStatus || '';
+            if (status === 'Beklemede') {
+                document.getElementById('review-approve-form').action = cardEl.dataset.approveUrl;
+                document.getElementById('review-reject-form').action = cardEl.dataset.rejectUrl;
+                reasonInput.value = '';
+                decisionArea.classList.remove('hidden');
+                deliverArea.classList.add('hidden');
+                if (focusReject) setTimeout(() => reasonInput.focus(), 50);
+            } else if (status === 'Onaylandı' && itemStatus !== 'Teslim Edildi') {
+                document.getElementById('review-deliver-form').action = cardEl.dataset.deliverUrl;
+                decisionArea.classList.add('hidden');
+                deliverArea.classList.remove('hidden');
+            } else {
+                decisionArea.classList.add('hidden');
+                deliverArea.classList.add('hidden');
+            }
+
+            document.getElementById('claim-review-modal').classList.add('open');
+        }
+
+        function closeClaimReviewModal() { document.getElementById('claim-review-modal').classList.remove('open'); }
+
+        function toggleProfileMenu(event) {
+            event.stopPropagation();
+            const dropdown = document.getElementById('profile-dropdown');
+            const btn = document.getElementById('profile-menu-btn');
+            if (!dropdown || !btn) return;
+            const isOpen = !dropdown.classList.toggle('hidden');
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+
+        function closeProfileMenu() {
+            const dropdown = document.getElementById('profile-dropdown');
+            const btn = document.getElementById('profile-menu-btn');
+            if (dropdown) dropdown.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('profile-menu');
+            if (menu && !menu.contains(e.target)) closeProfileMenu();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeProfileMenu();
+                closeArchiveExcelModal();
+            }
+        });
+    </script>
+    <script src="{{ url_for('static', filename='character-limit.js') }}"></script>
+</body>
+</html>
